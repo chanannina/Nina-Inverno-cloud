@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nina Cloud - Shared To-Do List</title>
-  <!-- Google Fonts & Font Awesome Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
@@ -38,7 +37,7 @@
       max-width: 480px;
       border-radius: 20px;
       padding: 30px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--border);
     }
 
@@ -110,9 +109,8 @@
     ul.todo-list {
       list-style: none;
       display: flex;
-      flex-direction: flex-direction;
-      gap: 10px;
       flex-direction: column;
+      gap: 10px;
     }
 
     li.todo-item {
@@ -129,7 +127,6 @@
     li.todo-item:hover {
       border-color: #cbd5e1;
       background: #fff;
-      transform: translateY(-1px);
     }
 
     .todo-content {
@@ -143,7 +140,6 @@
     .todo-text {
       font-size: 0.95rem;
       color: var(--text);
-      transition: color 0.2s;
     }
 
     li.completed .todo-text {
@@ -159,7 +155,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s;
     }
 
     li.completed .checkbox {
@@ -175,7 +170,6 @@
       cursor: pointer;
       padding: 6px;
       border-radius: 8px;
-      transition: all 0.2s;
     }
 
     .delete-btn:hover {
@@ -185,7 +179,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 30px 0;
+      padding: 20px 0;
       color: var(--text-muted);
       font-size: 0.9rem;
     }
@@ -196,31 +190,30 @@
   <div class="todo-card">
     <div class="header">
       <h1><i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Shared Tasks</h1>
-      <span class="status-badge"><i class="fa-solid fa-bolt"></i> Live Sync</span>
+      <span class="status-badge" id="statusBadge"><i class="fa-solid fa-spinner fa-spin"></i> Connecting...</span>
     </div>
 
     <div class="input-box">
       <input type="text" id="taskInput" placeholder="เพิ่มรายการใหม่...">
-      <button class="add-btn" onclick="addTask()">
+      <button class="add-btn" id="addBtn">
         <i class="fa-solid fa-plus"></i> เพิ่ม
       </button>
     </div>
 
     <ul class="todo-list" id="todoList">
-      <div class="empty-state">กำลังโหลดข้อมูล...</div>
+      <div class="empty-state">กำลังเชื่อมต่อฐานข้อมูล...</div>
     </ul>
   </div>
 
-  <!-- Firebase SDK via CDN -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    // Configuration สำหรับโปรเจกต์ nina-todo-app ของคุณ
+    // Configuration สำหรับ nina-todo-app
     const firebaseConfig = {
       apiKey: "AIzaSyCslvJy4X1RIurIyaDP9fyAbTqAVzv_rjY",
       authDomain: "nina-todo-app.firebaseapp.com",
-      databaseURL: "https://nina-todo-app-default-rtdb.firebaseio.com", // อ้างอิงตามชื่อ projectId ของคุณ
+      databaseURL: "https://nina-todo-app-default-rtdb.firebaseio.com", 
       projectId: "nina-todo-app",
       storageBucket: "nina-todo-app.firebasestorage.app",
       messagingSenderId: "267845888064",
@@ -233,41 +226,35 @@
     const db = getDatabase(app);
     const tasksRef = ref(db, 'tasks');
 
+    const input = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const todoList = document.getElementById('todoList');
+    const statusBadge = document.getElementById('statusBadge');
+
     // ฟังก์ชันเพิ่มรายการ
-    window.addTask = function() {
-      const input = document.getElementById('taskInput');
+    function addTask() {
       const text = input.value.trim();
-      
       if (text !== "") {
         push(tasksRef, {
           text: text,
           completed: false,
           timestamp: Date.now()
+        }).then(() => {
+          input.value = "";
+        }).catch((err) => {
+          alert("ไม่สามารถเพิ่มข้อมูลได้: " + err.message);
         });
-        input.value = "";
       }
-    };
+    }
 
-    // ฟังก์ชันเปลี่ยนสถานะ (เสร็จ/ยังไม่เสร็จ)
-    window.toggleTask = function(id, currentStatus) {
-      const taskRef = ref(db, `tasks/${id}`);
-      update(taskRef, { completed: !currentStatus });
-    };
-
-    // ฟังก์ชันลบรายการ
-    window.deleteTask = function(id) {
-      const taskRef = ref(db, `tasks/${id}`);
-      remove(taskRef);
-    };
-
-    // รองรับการกด Enter ในช่องกรอก
-    document.getElementById('taskInput').addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') window.addTask();
+    addBtn.addEventListener('click', addTask);
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTask();
     });
 
-    // ดึงข้อมูล Realtime มาแสดงผล
+    // ดึงข้อมูลแบบ Realtime
     onValue(tasksRef, (snapshot) => {
-      const todoList = document.getElementById('todoList');
+      statusBadge.innerHTML = `<i class="fa-solid fa-bolt"></i> Live Sync`;
       todoList.innerHTML = "";
       const data = snapshot.val();
 
@@ -282,22 +269,34 @@
         li.className = `todo-item ${item.completed ? 'completed' : ''}`;
         
         li.innerHTML = `
-          <div class="todo-content" onclick="toggleTask('${key}', ${item.completed})">
+          <div class="todo-content">
             <div class="checkbox">
               ${item.completed ? '<i class="fa-solid fa-check" style="font-size: 12px;"></i>' : ''}
             </div>
             <span class="todo-text">${escapeHtml(item.text)}</span>
           </div>
-          <button class="delete-btn" onclick="deleteTask('${key}')" title="ลบรายการ">
+          <button class="delete-btn" title="ลบรายการ">
             <i class="fa-solid fa-trash"></i>
           </button>
         `;
+
+        // EventListeners สำหรับปุ่มลบและปุ่มเปลี่ยนสถานะ
+        li.querySelector('.todo-content').addEventListener('click', () => {
+          update(ref(db, `tasks/${key}`), { completed: !item.completed });
+        });
+
+        li.querySelector('.delete-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          remove(ref(db, `tasks/${key}`));
+        });
         
         todoList.appendChild(li);
       });
+    }, (error) => {
+      statusBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Error`;
+      todoList.innerHTML = `<div class="empty-state" style="color: red;">เกิดข้อผิดพลาด: ${error.message}</div>`;
     });
 
-    // ป้องกันการใส่ HTML สคริปต์
     function escapeHtml(text) {
       return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }

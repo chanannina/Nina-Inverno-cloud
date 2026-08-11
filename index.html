@@ -3,21 +3,303 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nina Inverno Cloud Notes</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Nina Cloud - Shared To-Do List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Sarabun', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .todo-card {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-badge {
+      font-size: 0.75rem;
+      background: #e0e7ff;
+      color: #4338ca;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .input-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    button.add-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.add-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    ul.todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    li.todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    li.todo-item:hover {
+      border-color: #cbd5e1;
+      background: #fff;
+    }
+
+    .todo-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .todo-text {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    li.completed .todo-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    li.completed .checkbox {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+    }
+
+    .delete-btn:hover {
+      color: #ef4444;
+      background: #fee2e2;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
 </head>
 <body>
-  <div class="container">
-    <h1>📝 บันทึกความจำออนไลน์</h1>
-    
-    <div class="input-group">
-      <input type="text" id="noteInput" placeholder="พิมพ์ข้อความบันทึกที่นี่...">
-      <button onclick="addNote()">เพิ่มบันทึก</button>
+
+  <div class="todo-card">
+    <div class="header">
+      <h1><i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Shared Tasks</h1>
+      <span class="status-badge" id="statusBadge"><i class="fa-solid fa-spinner fa-spin"></i> Connecting...</span>
     </div>
 
-    <ul id="noteList"></ul>
+    <div class="input-box">
+      <input type="text" id="taskInput" placeholder="เพิ่มรายการใหม่...">
+      <button class="add-btn" id="addBtn">
+        <i class="fa-solid fa-plus"></i> เพิ่ม
+      </button>
+    </div>
+
+    <ul class="todo-list" id="todoList">
+      <div class="empty-state">กำลังเชื่อมต่อฐานข้อมูล...</div>
+    </ul>
   </div>
 
-  <script src="script.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // Configuration สำหรับ nina-todo-app
+    const firebaseConfig = {
+      apiKey: "AIzaSyCslvJy4X1RIurIyaDP9fyAbTqAVzv_rjY",
+      authDomain: "nina-todo-app.firebaseapp.com",
+      databaseURL: "https://nina-todo-app-default-rtdb.firebaseio.com", 
+      projectId: "nina-todo-app",
+      storageBucket: "nina-todo-app.firebasestorage.app",
+      messagingSenderId: "267845888064",
+      appId: "1:267845888064:web:e42682c29dabddbed697a5",
+      measurementId: "G-CNL7JN3FB7"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const tasksRef = ref(db, 'tasks');
+
+    const input = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const todoList = document.getElementById('todoList');
+    const statusBadge = document.getElementById('statusBadge');
+
+    // ฟังก์ชันเพิ่มรายการ
+    function addTask() {
+      const text = input.value.trim();
+      if (text !== "") {
+        push(tasksRef, {
+          text: text,
+          completed: false,
+          timestamp: Date.now()
+        }).then(() => {
+          input.value = "";
+        }).catch((err) => {
+          alert("ไม่สามารถเพิ่มข้อมูลได้: " + err.message);
+        });
+      }
+    }
+
+    addBtn.addEventListener('click', addTask);
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    // ดึงข้อมูลแบบ Realtime
+    onValue(tasksRef, (snapshot) => {
+      statusBadge.innerHTML = `<i class="fa-solid fa-bolt"></i> Live Sync`;
+      todoList.innerHTML = "";
+      const data = snapshot.val();
+
+      if (!data) {
+        todoList.innerHTML = `<div class="empty-state">ยังไม่มีรายการงาน ร่วมกันเพิ่มได้เลย!</div>`;
+        return;
+      }
+
+      Object.keys(data).forEach((key) => {
+        const item = data[key];
+        const li = document.createElement('li');
+        li.className = `todo-item ${item.completed ? 'completed' : ''}`;
+        
+        li.innerHTML = `
+          <div class="todo-content">
+            <div class="checkbox">
+              ${item.completed ? '<i class="fa-solid fa-check" style="font-size: 12px;"></i>' : ''}
+            </div>
+            <span class="todo-text">${escapeHtml(item.text)}</span>
+          </div>
+          <button class="delete-btn" title="ลบรายการ">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        `;
+
+        // EventListeners สำหรับปุ่มลบและปุ่มเปลี่ยนสถานะ
+        li.querySelector('.todo-content').addEventListener('click', () => {
+          update(ref(db, `tasks/${key}`), { completed: !item.completed });
+        });
+
+        li.querySelector('.delete-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          remove(ref(db, `tasks/${key}`));
+        });
+        
+        todoList.appendChild(li);
+      });
+    }, (error) => {
+      statusBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Error`;
+      todoList.innerHTML = `<div class="empty-state" style="color: red;">เกิดข้อผิดพลาด: ${error.message}</div>`;
+    });
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+  </script>
 </body>
 </html>

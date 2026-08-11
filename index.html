@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nina Inverno Cloud Notes</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 40px 20px; }
+    .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+    h2 { margin-top: 0; color: #333; text-align: center; }
+    .input-box { display: flex; gap: 8px; margin-bottom: 20px; }
+    input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; outline: none; }
+    button { background: #6c5ce7; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #5a4bcf; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { background: #f9f9f9; padding: 10px; border-radius: 5px; margin-bottom: 8px; display: flex; justify-content: space-between; border-left: 4px solid #6c5ce7; }
+    .del { background: #ff7675; padding: 4px 8px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>📝 บันทึกความจำออนไลน์</h2>
+    <div class="input-box">
+      <input type="text" id="noteInput" placeholder="เพิ่มรายการบันทึก...">
+      <button onclick="addNote()">บันทึก</button>
+    </div>
+    <ul id="noteList"></ul>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', loadNotes);
+    function addNote() {
+      const input = document.getElementById('noteInput');
+      if (!input.value.trim()) return;
+      const notes = getNotes();
+      notes.push(input.value.trim());
+      localStorage.setItem('nina_notes', JSON.stringify(notes));
+      input.value = '';
+      render();
+    }
+    function deleteNote(i) {
+      const notes = getNotes();
+      notes.splice(i, 1);
+      localStorage.setItem('nina_notes', JSON.stringify(notes));
+      render();
+    }
+    function getNotes() { return JSON.parse(localStorage.getItem('nina_notes')) || []; }
+    function loadNotes() { render(); }
+    function render() {
+      const list = document.getElementById('noteList');
+      list.innerHTML = '';
+      getNotes().forEach((note, i) => {
+        list.innerHTML += `<li><span>${note}</span><button class="del" onclick="deleteNote(${i})">ลบ</button></li>`;
+      });
+    }
+  </script>
+</body>
+</html>

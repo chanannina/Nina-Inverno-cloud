@@ -26,11 +26,12 @@ const statusBadge = document.getElementById('statusBadge');
 // ฟังก์ชันเพิ่มรายการ
 function addTask() {
   const text = input.value.trim();
+
   if (text !== "") {
     push(tasksRef, {
-      text: text,
-      completed: false,
-      timestamp: Date.now()
+      title: text,
+      status: "quotation",
+      createdAt: Date.now()
     }).then(() => {
       input.value = "";
     }).catch((err) => {
